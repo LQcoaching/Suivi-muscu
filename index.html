@@ -194,7 +194,7 @@ const MONTHS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.
 const longDate=s=>{const d=parseD(s);return `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`};
 const shortDate=s=>{const d=parseD(s);return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()!==new Date().getFullYear()?d.getFullYear():''}`.trim()};
 const MEALS=[['b','Petit-déjeuner'],['l','Déjeuner'],['s','Collation'],['d','Dîner']];
-const MUSCLES=['Pectoraux','Dos','Épaules','Biceps','Triceps','Avant-bras','Quadriceps','Ischio-jambiers','Fessiers','Mollets','Abdominaux','Lombaires','Trapèzes','Corps entier'];
+const MUSCLES=['Pectoraux','Dos','Épaules','Biceps','Triceps','Avant-bras','Quadriceps','Ischio-jambiers','Fessiers','Mollets','Abdominaux','Lombaires','Trapèzes','Adducteurs','Corps entier'];
 const STATES={cru:'cru',cuit:'cuit',tq:'tel quel'};
 
 /* Base alimentaire de départ : valeurs indicatives pour 100 g (tables usuelles), toutes modifiables */
@@ -212,6 +212,63 @@ const DEFAULT_FOODS=[
 ['Banane','tq',90,1.1,20,0.3],['Pomme','tq',53,0.3,12,0.2],['Brocoli','cru',34,2.8,4,0.4],['Haricots verts','cuit',30,1.8,4.5,0.2],['Avocat','tq',160,2,2,15],
 ['Huile d\'olive','tq',900,0,0,100],['Beurre de cacahuète','tq',600,25,15,50],['Amandes','tq',600,21,8,52],['Chocolat noir 70 %','tq',580,8,33,42],['Miel','tq',320,0.4,80,0]
 ].map((a,i)=>({id:'f'+i,name:a[0],state:a[1],k:a[2],p:a[3],c:a[4],f:a[5]}));
+
+
+/* Programme fourni par l'utilisateur (captures du 6 déc.) : [nom, groupe, séries, répétitions, charge kg, note] */
+const MY_PROGRAM=[
+{name:'Pecs / Dos + abdos',wd:1,ex:[
+['Développé couché incliné aux haltères','Pectoraux',3,'8-7',36,''],
+['Tirage vertical à la poulie','Dos',3,'9-7',70,''],
+['Presse pectorale à la machine','Pectoraux',3,'12-8',70,'Charge progressive (70 kg à la 1re série)'],
+['Rowing aux haltères sur banc incliné','Dos',3,'9-7',32,''],
+['Dips pour pectoraux','Pectoraux',3,'15-10',18.8,''],
+['Tirage avec bras tendus','Dos',3,'12-8',20,'Charge progressive (20 kg à la 1re série)'],
+['Crunch à la corde','Abdominaux',4,'10-8','','Dropset']]},
+{name:'Épaules / Bras',wd:2,ex:[
+['Développé militaire à la machine Smith','Épaules',3,'8-7',60,''],
+['Élévation latérale assise','Épaules',3,'12-10',12,''],
+['Élévation latérale corps penché','Épaules',3,'9',16,''],
+['Extension des triceps allongé aux haltères','Triceps',3,'12-10',10,''],
+['Curl marteau incliné','Biceps',3,'11-8',10,'Charge progressive (10 kg à la 1re série)'],
+['Biceps curl à la poulie basse','Biceps',3,'12-10',15,''],
+['Pushdown triceps','Triceps',3,'11-10',20,''],
+['Extension du dos au banc à lombaires','Lombaires',4,'12-10',20,'']]},
+{name:'Jambes',wd:3,ex:[
+['Curl aux jambes assis','Ischio-jambiers',3,'9-7',35,'Charge progressive (35 kg à la 1re série)'],
+['Soulevé de terre roumain à la machine Smith','Ischio-jambiers',3,'10-8',90,''],
+['Squat à la machine Smith','Quadriceps',3,'12-7',52.5,''],
+['Extension des jambes','Quadriceps',3,'11-9','','Dropset'],
+['Adduction à la machine','Adducteurs',3,'11-8',45,'Charge progressive (45 kg à la 1re série)'],
+['Élévation des mollets à la machine Smith','Mollets',4,'11-7',40,'Charge progressive (40 kg à la 1re série)']]},
+{name:'Dos / Pecs + abdos',wd:4,ex:[
+['Row à la poulie en prise large','Dos',3,'9-7',50,''],
+['Développé couché à la barre','Pectoraux',3,'12-8',72,'Charge à confirmer (affichée « 72… »)'],
+['Tirage vertical à la poulie','Dos',3,'11-9',60,''],
+['Développé décliné à la machine Smith','Pectoraux',3,'12-9',60,'Charge progressive (60 kg à la 1re série)'],
+['Tirage vertical unilatéral','Dos',3,'11-9',25,''],
+['Écartés inclinés à la poulie','Pectoraux',3,'12-10',5,''],
+['Montée de genoux suspendu','Abdominaux',4,'15-8','','']]},
+{name:'Épaules / Bras',wd:5,ex:[
+['Développé épaules à la machine à disques','Épaules',3,'8-7',97.5,''],
+['Élévation latérale à la poulie','Épaules',3,'12-10',5,''],
+['Haussement d\'épaules aux haltères','Trapèzes',3,'11-8',36,'Charge progressive (36 kg à la 1re série)'],
+['Élévation latérale assis buste penché','Épaules',3,'9-7',18,''],
+['Curl marteau à la poulie basse','Biceps',3,'12-7',15,'Charge progressive (15 kg à la 1re série)'],
+['Extension des triceps à la poulie haute (corde)','Triceps',3,'8',20,''],
+['Extension triceps au-dessus de la tête avec câble','Triceps',3,'11-9',20,''],
+['Biceps curl à la poulie basse','Biceps',3,'12-10',15,''],
+['Extension du dos au banc à lombaires','Lombaires',4,'12-10',20,'']]},
+{name:'Jambes + abdos',wd:6,ex:[
+['Curl aux jambes assis','Ischio-jambiers',3,'11-9',35,''],
+['Soulevé de terre roumain avec haltères','Ischio-jambiers',3,'11-8',38,'Charge progressive (38 kg à la 1re série)'],
+['Fente bulgare avec haltères','Quadriceps',3,'9-7',18,''],
+['Presse à cuisses','Quadriceps',3,'12-8',155,'Charge progressive (155 kg à la 1re série)'],
+['Mollets à la presse à cuisses','Mollets',4,'11-9',105,''],
+['Roue abdominale','Abdominaux',5,'13-12','','']]}
+];
+const slug=t=>norm(t).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+/* même exercice dans deux séances = même identifiant, pour un historique et des records communs */
+const myProgramDays=()=>MY_PROGRAM.map((d,i)=>({id:'d'+(i+1),name:d.name,wd:d.wd,ex:d.ex.map(e=>({id:'x-'+slug(e[0]),name:e[0],muscle:e[1],sets:e[2],reps:e[3],load:e[4],rest:'',rir:'',notes:e[5]}))}));
 
 /* ---------- stockage ---------- */
 const S={docs:{},db:null,col:null,sync:'loc',ui:{tab:'accueil',nDate:today(),tSeg:'prog',pSeg:'poids',wRange:'m1',mMetric:'waist',selPh:[]}};
@@ -247,7 +304,7 @@ function ensureDefaults(){
   const p=P();
   if(fresh){p.history=[{date:today(),kcal:2450,p:135,f:65,c:335,why:'Valeurs de départ provisoires'}];save('profile')}
   if(!S.docs.foods){S.docs.foods={list:DEFAULT_FOODS};save('foods')}
-  if(!S.docs.program){S.docs.program={days:[1,2,3,4,5,6].map(i=>({id:'d'+i,name:'Jour '+i,wd:i,ex:[]}))};save('program')}
+  if(!S.docs.program||!S.docs.program.days.some(d=>d.ex.length)){S.docs.program={days:myProgramDays()};save('program')}
   if(!S.docs.body){S.docs.body={entries:[{date:today(),weight:62}]};save('body')}
   if(!S.docs.cardio){S.docs.cardio={entries:[],steps:{}};save('cardio')}
   if(!S.docs.favs){S.docs.favs={list:[]};save('favs')}
@@ -273,7 +330,7 @@ const avg7=d=>meanW(addDays(d,-6),d);
 function latest(field){const e=body().filter(x=>x[field]>0);return e.length?e[e.length-1]:null}
 function upsertBody(date,fields){const e=body();let x=e.find(z=>z.date===date);if(!x){x={date};e.push(x);e.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0)}for(const k in fields){if(fields[k]==null)delete x[k];else x[k]=fields[k]}if(Object.keys(x).length===1)e.splice(e.indexOf(x),1);save('body')}
 const e1rm=(kg,reps)=>kg>0?kg*(1+reps/30):reps;
-function exHistory(exId){const out=[];for(const s of allSessions()){const e=s.ex.find(x=>x.exId===exId);if(e&&e.sets.some(z=>z.reps>0))out.push({date:s.date,sid:s.id,sets:e.sets.filter(z=>z.reps>0)})}return out}
+function exHistory(exId){const out=[];for(const s of allSessions()){const e=s.ex.find(x=>x.exId===exId);if(e&&e.sets.some(z=>z.reps>0))out.push({date:s.date,sid:s.id,dayId:s.dayId,sets:e.sets.filter(z=>z.reps>0)})}return out}
 function prsOf(hist){let mk=null,mr=null,be=null;for(const h of hist)for(const st of h.sets){if(!mk||st.kg>mk.kg||(st.kg===mk.kg&&st.reps>mk.reps))mk={...st,date:h.date};if(!mr||st.reps>mr.reps||(st.reps===mr.reps&&st.kg>mr.kg))mr={...st,date:h.date};const v=e1rm(st.kg,st.reps);if(!be||v>be.v)be={...st,v,date:h.date}}return{mk,mr,be}}
 function findEx(exId){for(const d of prog())for(const e of d.ex)if(e.id===exId)return{day:d,ex:e};return null}
 
@@ -305,7 +362,7 @@ function drawChart(fig){
   }
   svg.innerHTML=g;
 }
-function ring(val,max,size){const r=42,c=2*Math.PI*r,f=Math.max(0,Math.min(1,max?val/max:0));const over=val>max*1.05;return `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--s3)" stroke-width="10"/><circle class="v" cx="50" cy="50" r="${r}" fill="none" stroke="${over?'var(--bad)':'var(--or)'}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(c*f).toFixed(1)} ${c.toFixed(1)}"/></svg>`}
+function ring(val,max,size){const r=42,c=2*Math.PI*r,f=Math.max(0,Math.min(1,max?val/max:0));const over=val>max*1.05;return `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--s3)" stroke-width="10"/><circle class="v" cx="50" cy="50" r="${r}" fill="none" stroke="${over?'var(--bad)':'var(--or)'}" stroke-width="10" stroke-linecap="round" ${f<=0?'opacity="0"':''} stroke-dasharray="${(c*f).toFixed(1)} ${c.toFixed(1)}"/></svg>`}
 function macroBar(lbl,val,tg,col){const pct=tg?Math.min(100,val/tg*100):0;return `<div class="mac"><div class="row between"><span>${lbl}</span><span><b class="num" style="font-size:17px">${fmt(val)}</b><span class="mut"> / ${fmt(tg)} g</span></span></div><div class="bar ${val>tg*1.1?'over':''}"><i style="width:${pct}%;background:${col}"></i></div></div>`}
 
 /* ---------- analyse ---------- */
@@ -469,14 +526,15 @@ function vTrain(){
 }
 function exThumb(e){const im=e.img&&S.docs['img-'+e.id];return `<div class="thumb" ${im?`style="background-image:url('${esc(im.data)}')"`:''}>${im?'':'photo'}</div>`}
 function vProgram(){
-  return `<p class="note" style="margin:0 0 12px">Programme vide par défaut : ajoutez vos propres exercices, dans l'ordre souhaité, avec vos séries et répétitions.</p>`+prog().map((d,di)=>`<div class="card">
+  return `<p class="note" style="margin:0 0 12px">Touchez « Modifier » ou ✎ pour ajuster un exercice, sa charge ou son temps de récupération, ou pour changer le jour d'une séance.</p>`+prog().map((d,di)=>`<div class="card">
     <div class="row between"><div><h2>${esc(d.name)}</h2><span class="xs mut">${d.wd!==''&&d.wd!=null?DAYS[d.wd]:'jour non attribué'} · ${d.ex.length} exercice${d.ex.length>1?'s':''}</span></div><button class="btn sm g" data-act="editDay" data-id="${d.id}">Modifier</button></div>
     ${d.ex.length?d.ex.map((e,i)=>`<div class="ex"><div class="tap" data-act="exDetail" data-id="${e.id}">${exThumb(e)}</div><div class="tap" data-act="exDetail" data-id="${e.id}"><b>${esc(e.name)}</b><div class="xs mut">${esc(e.muscle||'')}${e.muscle?' · ':''}${esc(e.sets||'?')} × ${esc(e.reps||'?')}${e.load?` · ${esc(e.load)} kg`:''}${e.rest?` · récup ${esc(e.rest)} s`:''}${e.rir?` · ${esc(e.rir)}`:''}</div></div>
       <div class="row" style="gap:4px"><button class="btn ib" data-act="moveEx" data-day="${d.id}" data-i="${i}" data-d="-1" aria-label="Monter" ${i===0?'disabled':''}>↑</button><button class="btn ib" data-act="editEx" data-day="${d.id}" data-id="${e.id}" aria-label="Modifier">✎</button></div></div>`).join(''):'<p class="empty">Aucun exercice pour le moment.</p>'}
     <div class="row wrapr" style="margin-top:10px"><button class="btn sm" data-act="editEx" data-day="${d.id}">+ Exercice</button>${d.ex.length?`<button class="btn p sm" data-act="startSession" data-id="${d.id}">Démarrer</button>`:''}</div></div>`).join('')+
     `<button class="btn full g" data-act="addDay">+ Ajouter un jour de programme</button>`;
 }
-function prevText(exId){const h=exHistory(exId);if(!h.length)return '';const l=h[0];return `Dernière fois (${shortDate(l.date)}) : `+l.sets.map(s=>`${f1(s.kg)} kg × ${s.reps}`).join(' · ')}
+function prevOf(exId,dayId){const h=exHistory(exId);return h.find(x=>x.dayId===dayId)||h[0]||null}
+function prevText(exId,dayId){const l=prevOf(exId,dayId);if(!l)return '';return `Dernière fois (${shortDate(l.date)}) : `+l.sets.map(s=>`${f1(s.kg)} kg × ${s.reps}`).join(' · ')}
 function vLive(a){
   const el=Math.round((Date.now()-a.start)/60000);
   return `<p class="sm mut" style="margin:-6px 0 12px">Commencée il y a ${el} min · données sauvegardées en continu</p>`+a.ex.map((e,ei)=>`<div class="card">
@@ -614,6 +672,7 @@ function vProfile(){
     <div class="row wrapr"><button class="btn" data-act="exportJson">Sauvegarde complète (.json)</button><button class="btn" data-act="importJson">Restaurer une sauvegarde</button></div>
     <p class="lbl" style="margin:14px 0 6px">Export tableur (.csv)</p>
     <div class="row wrapr"><button class="btn sm" data-act="csv" data-k="body">Poids et mesures</button><button class="btn sm" data-act="csv" data-k="nutri">Nutrition</button><button class="btn sm" data-act="csv" data-k="sets">Séances</button><button class="btn sm" data-act="csv" data-k="cardio">Cardio et pas</button></div>
+    <hr><button class="btn sm" data-act="reloadProg">Recharger mon programme d'origine</button>
     <hr><button class="btn sm d" data-act="resetAll">Effacer toutes les données</button></div>`;
 }
 
@@ -680,7 +739,7 @@ function exDetail(exId){
 function startSession(dayId){
   const d=prog().find(x=>x.id===dayId);if(!d||!d.ex.length)return;
   if(S.docs.active){toast('Une séance est déjà en cours.');location.hash='entrainement';return}
-  S.docs.active={id:uid(),dayId:d.id,dayName:d.name,start:Date.now(),date:today(),ex:d.ex.map(e=>{const h=exHistory(e.id);const prev=h.length?h[0].sets:null;const n=Math.max(1,parseInt(e.sets)||3);return{exId:e.id,name:e.name,muscle:e.muscle,target:`${e.sets||'?'} × ${e.reps||'?'}${e.load?' @ '+e.load+' kg':''}${e.rir?' · '+e.rir:''}`,rest:e.rest,prev,prevTxt:prevText(e.id),note:'',sets:Array.from({length:n},()=>({kg:'',reps:'',rir:'',done:false}))}})};
+  S.docs.active={id:uid(),dayId:d.id,dayName:d.name,start:Date.now(),date:today(),ex:d.ex.map(e=>{const pv=prevOf(e.id,d.id);const prev=pv?pv.sets:null;const n=Math.max(1,parseInt(e.sets)||3);return{exId:e.id,name:e.name,muscle:e.muscle,target:`${e.sets||'?'} × ${e.reps||'?'}${e.load?' @ '+e.load+' kg':''}${e.rir?' · '+e.rir:''}`,rest:e.rest,prev,prevTxt:prevText(e.id,d.id),note:'',sets:Array.from({length:n},()=>({kg:'',reps:'',rir:'',done:false}))}})};
   save('active');S.ui.tab='entrainement';if(location.hash!=='#entrainement')location.hash='entrainement';render();window.scrollTo(0,0);
 }
 function finishSession(){
@@ -801,6 +860,8 @@ const A={
   doImport:()=>{const nd=S.ui.importData;if(!nd)return;for(const k of Object.keys(S.docs))if(!(k in nd)){S.docs[k]=null;dirty.add(k)}for(const k in nd){S.docs[k]=nd[k];dirty.add(k)}S.ui.importData=null;save('profile');ensureDefaults();closeSheet();render();toast('Sauvegarde restaurée')},
   csv:d=>download(`suivi-${{body:'poids-mesures',nutri:'nutrition',sets:'seances',cardio:'cardio-pas'}[d.k]}-${today()}.csv`,buildCsv(d.k)),
   copyExp:async()=>{const t=$('#expTxt');try{await navigator.clipboard.writeText(t.value);toast('Copié')}catch(e){t.select();toast('Sélectionné : copiez avec votre appareil')}},
+  reloadProg:()=>confirmSheet('Recharger le programme ?','Les 6 séances seront remises à l\'état du programme d\'origine. Votre historique de séances et vos records sont conservés.','doReloadProg',{},'Recharger'),
+  doReloadProg:()=>{S.docs.program={days:myProgramDays()};save('program');closeSheet();render();toast('Programme rechargé')},
   resetAll:()=>confirmSheet('Effacer toutes les données ?','Repas, séances, pesées, mesures, photos et réglages seront supprimés définitivement. Exportez une sauvegarde avant si besoin.','doReset',{},'Tout effacer'),
   doReset:()=>{for(const k of Object.keys(S.docs))del(k);ensureDefaults();closeSheet();S.ui.tab='accueil';location.hash='accueil';render();toast('Données effacées')}
 };
