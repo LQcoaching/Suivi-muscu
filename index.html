@@ -78,7 +78,7 @@ label.f>span{white-space:nowrap}
 .fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .fg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .seg{display:flex;background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:3px;margin-bottom:12px;overflow-x:auto}
-.seg button{flex:1;min-height:40px;border:0;background:none;border-radius:9px;font-weight:600;color:var(--mut);cursor:pointer;white-space:nowrap;padding:0 10px}
+.seg button{flex:1 0 auto;min-height:40px;border:0;background:none;border-radius:9px;font-weight:600;color:var(--mut);cursor:pointer;white-space:nowrap;padding:0 4px;font-size:14px}
 .seg button.on{background:var(--s3);color:var(--ink)}
 .items{list-style:none;margin:8px 0 0;padding:0}
 .items li{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
@@ -123,6 +123,14 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .setrow .ck{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--s2);cursor:pointer;font-weight:700}
 .setrow .ck.on{background:var(--ok);border-color:var(--ok);color:#03140b}
 .prev{font-size:13px;color:var(--or2);margin-top:4px}
+.sug{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--s2);border-left:3px solid var(--li);font-size:13px;display:flex;flex-direction:column;gap:2px}
+.sug b{font-size:13px}.sug span{color:var(--mut)}
+.sug.up{border-left-color:var(--ok)}.sug.up b{color:var(--ok)}.sug.keep{border-left-color:var(--or)}.sug.keep b{color:var(--or2)}
+.vbar{position:relative;height:12px;background:var(--bg);border:1px solid var(--line);border-radius:7px;overflow:hidden;margin-top:5px}
+.vbar i{position:absolute;top:0;bottom:0;left:0;display:block}
+.vbar .zone{left:38.46%;width:38.46%;background:repeating-linear-gradient(45deg,#ffffff10 0 4px,transparent 4px 8px);border-left:1px dashed #ffffff40;border-right:1px dashed #ffffff40}
+.vbar .plan{background:var(--s3);opacity:.9}.vbar .done{height:6px;top:3px;border-radius:4px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}.zonek{background:repeating-linear-gradient(45deg,#ffffff30 0 3px,transparent 3px 6px);border:1px dashed #ffffff60}
 .photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .photos figure{margin:0;position:relative;border-radius:10px;overflow:hidden;background:var(--s2);aspect-ratio:3/4;cursor:pointer}
 .photos img{width:100%;height:100%;object-fit:cover;display:block}
@@ -521,8 +529,8 @@ function vTrain(){
   const act=S.docs.active;
   if(act)return header('Séance en cours',act.dayName)+vLive(act);
   const seg=S.ui.tSeg;
-  return header('Entraînement',`${prog().length} jours de programme`)+`<div class="seg">${[['prog','Programme'],['hist','Historique'],['stats','Records'],['cardio','Cardio']].map(([k,n])=>`<button class="${seg===k?'on':''}" data-act="seg" data-k="tSeg" data-v="${k}">${n}</button>`).join('')}</div>`+
-  (seg==='prog'?vProgram():seg==='hist'?vHist():seg==='stats'?vStats():vCardio());
+  return header('Entraînement',`${prog().length} jours de programme`)+`<div class="seg">${[['prog','Programme'],['hist','Historique'],['stats','Records'],['vol','Volume'],['cardio','Cardio']].map(([k,n])=>`<button class="${seg===k?'on':''}" data-act="seg" data-k="tSeg" data-v="${k}">${n}</button>`).join('')}</div>`+
+  (seg==='prog'?vProgram():seg==='hist'?vHist():seg==='stats'?vStats():seg==='vol'?vVolume():vCardio());
 }
 function exThumb(e){const im=e.img&&S.docs['img-'+e.id];return `<div class="thumb" ${im?`style="background-image:url('${esc(im.data)}')"`:''}>${im?'':'photo'}</div>`}
 function vProgram(){
@@ -539,17 +547,20 @@ function vLive(a){
   const el=Math.round((Date.now()-a.start)/60000);
   return `<p class="sm mut" style="margin:-6px 0 12px">Commencée il y a ${el} min · données sauvegardées en continu</p>`+a.ex.map((e,ei)=>`<div class="card">
     <div class="row between"><div><h2>${esc(e.name)}</h2><span class="xs mut">${[e.muscle,e.target&&'objectif '+e.target,e.rest&&'récup '+e.rest+' s'].filter(Boolean).map(esc).join(' · ')}</span></div>${e.prev?`<button class="btn sm g" data-act="copyPrev" data-ei="${ei}">Reprendre</button>`:''}</div>
-    ${e.prev?`<div class="prev">${esc(e.prevTxt)}</div>`:'<div class="xs mut">Première séance sur cet exercice.</div>'}
+    ${e.prev?`<div class="prev">${esc(e.prevTxt)}</div>`:''}
+    ${e.goal?`<div class="sug ${e.goal.kind}"><b>${e.goal.kind==='up'?'Progression : charge en hausse':e.goal.kind==='keep'?'Progression : +1 répétition':'Conseil'}</b><span>${esc(e.goal.txt)}</span></div>`:''}
     <div class="setrow xs mut" style="margin-top:10px"><span>#</span><span>kg</span><span>répét.</span><span>RIR</span><span></span></div>
     ${e.sets.map((s,si)=>{const pv=e.prev&&e.prev[si];return `<div class="setrow"><span class="num">${si+1}</span>
-      <input inputmode="decimal" data-live="kg" data-ei="${ei}" data-si="${si}" value="${s.kg??''}" placeholder="${pv?esc(pv.kg):'kg'}" aria-label="Charge série ${si+1}">
-      <input inputmode="numeric" data-live="reps" data-ei="${ei}" data-si="${si}" value="${s.reps??''}" placeholder="${pv?esc(pv.reps):'rép.'}" aria-label="Répétitions série ${si+1}">
+      <input inputmode="decimal" data-live="kg" data-ei="${ei}" data-si="${si}" value="${s.kg??''}" placeholder="${gk(e,si)}" aria-label="Charge série ${si+1}">
+      <input inputmode="numeric" data-live="reps" data-ei="${ei}" data-si="${si}" value="${s.reps??''}" placeholder="${gr(e,si)}" aria-label="Répétitions série ${si+1}">
       <input inputmode="decimal" data-live="rir" data-ei="${ei}" data-si="${si}" value="${s.rir??''}" placeholder="–" aria-label="RIR série ${si+1}">
       <button class="ck ${s.done?'on':''}" data-act="doneSet" data-ei="${ei}" data-si="${si}" aria-label="Série faite">✓</button></div>`}).join('')}
     <div class="row wrapr" style="margin-top:10px"><button class="btn sm" data-act="addSet" data-ei="${ei}">+ Série</button>${e.sets.length>1?`<button class="btn sm g" data-act="rmSet" data-ei="${ei}">− Série</button>`:''}${e.rest?`<button class="btn sm g" data-act="rest" data-s="${e.rest}">Chrono ${esc(e.rest)} s</button>`:''}</div>
     <input style="margin-top:8px" data-live="note" data-ei="${ei}" value="${esc(e.note||'')}" placeholder="Commentaire (sensations, technique…)" aria-label="Commentaire"></div>`).join('')+
   `<div class="row" style="gap:10px"><button class="btn d" data-act="cancelSession">Abandonner</button><button class="btn p" style="flex:1" data-act="finishSession">Terminer et enregistrer</button></div>`;
 }
+function gk(e,si){const g=e.goal,v=g&&g.kgs[si];if(v!==undefined&&v!==''&&v!=null)return esc(f1(v));const p=e.prev&&e.prev[si];return p?esc(f1(p.kg)):'kg'}
+function gr(e,si){const g=e.goal,v=g&&g.reps[si];if(v)return esc(v);const p=e.prev&&e.prev[si];return p?esc(p.reps):'rép.'}
 function vHist(){
   const ss=allSessions();
   if(!ss.length)return '<div class="card"><p class="empty">Aucune séance enregistrée. Démarrez une séance depuis l\'onglet Programme.</p></div>';
@@ -564,6 +575,22 @@ function vStats(){
   return `<div class="card"><h2>Records personnels</h2><p class="xs mut" style="margin:2px 0 6px">Touchez un exercice pour voir sa courbe. 1RM estimé = charge × (1 + répétitions / 30).</p><div class="scroll"><table><thead><tr><th>Exercice</th><th class="n">Charge max</th><th class="n">Rép. max</th><th class="n">1RM est.</th></tr></thead><tbody>
   ${ids.map(id=>{const p=prsOf(exHistory(id));return `<tr class="tap" data-act="exDetail" data-id="${id}"><td><b>${esc(map[id].name)}</b><div class="xs mut">${map[id].n} séance${map[id].n>1?'s':''}</div></td><td class="n">${p.mk?f1(p.mk.kg)+' × '+p.mk.reps:'—'}</td><td class="n">${p.mr?p.mr.reps+' @ '+f1(p.mr.kg):'—'}</td><td class="n or">${p.be?f1(p.be.v):'—'}</td></tr>`}).join('')}
   </tbody></table></div></div>`;
+}
+function vVolume(){
+  const off=S.ui.volOff||0,t=today(),to=addDays(t,-7*off),from=addDays(to,-6);
+  const done={},plan={};
+  for(const s of allSessions())if(s.date>=from&&s.date<=to)for(const e of s.ex){const m=e.muscle||'Autre';done[m]=(done[m]||0)+e.sets.filter(z=>z.reps>0).length}
+  for(const d of prog())for(const e of d.ex){const m=e.muscle||'Autre';plan[m]=(plan[m]||0)+(parseInt(e.sets)||0)}
+  const ms=[...new Set([...Object.keys(plan),...Object.keys(done)])].sort((a,b)=>(plan[b]||0)-(plan[a]||0));
+  const nS=allSessions().filter(s=>s.date>=from&&s.date<=to).length;
+  const MAX=26,st=v=>v<10?['bas','var(--or)']:v<=20?['ok','var(--ok)']:['élevé','var(--bad)'];
+  const row=m=>{const p=plan[m]||0,d=done[m]||0,[lab,col]=st(nS?d:p);return `<div style="margin:12px 0"><div class="row between sm"><b>${esc(m)}</b><span><b class="num" style="font-size:18px">${d}</b><span class="mut"> réalisées · ${p} prévues</span></span></div>
+    <div class="vbar"><i class="zone"></i><i class="plan" style="width:${Math.min(100,p/MAX*100)}%"></i><i class="done" style="width:${Math.min(100,d/MAX*100)}%;background:${col}"></i></div></div>`};
+  return `<div class="card"><div class="row between wrapr"><div><h2>Séries par muscle</h2><p class="xs mut" style="margin:2px 0 0">${shortDate(from)} → ${shortDate(to)} · ${nS} séance${nS>1?'s':''}</p></div>
+    <div class="row" style="gap:6px"><button class="btn ib" data-act="volOff" data-d="1" aria-label="Semaine précédente">‹</button><button class="btn ib" data-act="volOff" data-d="-1" aria-label="Semaine suivante" ${off===0?'disabled':''}>›</button></div></div>
+    ${ms.map(row).join('')||'<p class="empty">Ajoutez des exercices avec leur groupe musculaire.</p>'}
+    <div class="row xs mut wrapr" style="gap:14px;margin-top:8px"><span><span class="sw" style="background:var(--s3)"></span>prévu au programme</span><span><span class="sw" style="background:var(--ok)"></span>réalisé</span><span><span class="sw zonek"></span>zone 10 à 20 séries</span></div></div>
+  <div class="card"><h2>Comment lire</h2><p class="sm mut">Repère courant pour la prise de muscle : 10 à 20 séries de travail par muscle et par semaine. Seules les séries directes sont comptées : les biceps travaillent aussi pendant les tirages, les triceps et les épaules pendant les développés. Les petits muscles peuvent donc rester un peu sous 10 séries directes sans problème. Le groupe vient du champ « Groupe musculaire » de chaque exercice (modifiable avec ✎).</p></div>`;
 }
 function vCardio(){
   const c=cardio(),t=today();
@@ -735,11 +762,31 @@ function exDetail(exId){
   <h3 style="margin-top:14px">Historique</h3>${h.length?h.slice(0,15).map(x=>`<div class="sm" style="padding:6px 0;border-top:1px solid var(--line)"><b>${shortDate(x.date)}</b> <span class="mut">${x.sets.map(s=>`${f1(s.kg)}×${s.reps}`).join(' · ')}</span></div>`).join(''):'<p class="empty">Aucune séance enregistrée pour cet exercice.</p>'}`);
 }
 
+
+/* ---------- double progression ---------- */
+function repRange(txt,prev){const r=(String(txt||'').match(/\d+/g)||[]).map(Number);if(r.length)return{lo:Math.min(...r),hi:Math.max(...r)};const pr=(prev||[]).map(x=>x.reps);return pr.length?{lo:Math.min(...pr),hi:Math.max(...pr)}:{lo:8,hi:12}}
+const incFor=kg=>kg<10?1:kg<40?2:2.5;
+function suggest(prev,repsTxt,progLoad,nSets){
+  const {lo,hi}=repRange(repsTxt,prev);
+  if(!prev||!prev.length){const kg=num(progLoad);return{kind:'first',kgs:Array(nSets).fill(kg??''),reps:Array(nSets).fill(hi),txt:`Première séance ici${kg?` : partez sur ${f1(kg)} kg`:''}, visez ${lo===hi?hi:lo+' à '+hi} répétitions en gardant 1 à 2 répétitions en réserve.`}}
+  const top=Math.max(...prev.map(x=>x.kg));
+  const kgs=[],reps=[];for(let i=0;i<nSets;i++){const p=prev[Math.min(i,prev.length-1)];kgs.push(p.kg);reps.push(p.reps)}
+  const topSets=prev.filter(x=>x.kg===top);
+  if(topSets.every(x=>x.reps>=hi)&&prev.length>=nSets){
+    const inc=top>0?incFor(top):0;
+    if(inc){return{kind:'up',kgs:kgs.map(k=>k>0?r1((k+inc)*10)/10:k),reps:reps.map(()=>lo),txt:`Toutes vos séries ont atteint ${hi} répétitions : augmentez de ${f1(inc)} kg (ou le plus petit palier disponible) et visez ${lo} répétitions et plus.`}}
+  }
+  /* +1 répétition sur la série la plus faible */
+  let wi=0;reps.forEach((r,i)=>{if(r<hi&&(reps[wi]>=hi||r<=reps[wi]))wi=i});
+  if(reps[wi]<hi)reps[wi]+=1;
+  return{kind:'keep',kgs,reps,txt:`Gardez ${top>0?f1(top)+' kg':'la même charge'} et ajoutez 1 répétition à la série ${wi+1}. Objectif : ${reps.join(' · ')}. Quand toutes les séries atteignent ${hi}, augmentez la charge.`};
+}
+
 /* ---------- séance en cours ---------- */
 function startSession(dayId){
   const d=prog().find(x=>x.id===dayId);if(!d||!d.ex.length)return;
   if(S.docs.active){toast('Une séance est déjà en cours.');location.hash='entrainement';return}
-  S.docs.active={id:uid(),dayId:d.id,dayName:d.name,start:Date.now(),date:today(),ex:d.ex.map(e=>{const pv=prevOf(e.id,d.id);const prev=pv?pv.sets:null;const n=Math.max(1,parseInt(e.sets)||3);return{exId:e.id,name:e.name,muscle:e.muscle,target:`${e.sets||'?'} × ${e.reps||'?'}${e.load?' @ '+e.load+' kg':''}${e.rir?' · '+e.rir:''}`,rest:e.rest,prev,prevTxt:prevText(e.id,d.id),note:'',sets:Array.from({length:n},()=>({kg:'',reps:'',rir:'',done:false}))}})};
+  S.docs.active={id:uid(),dayId:d.id,dayName:d.name,start:Date.now(),date:today(),ex:d.ex.map(e=>{const pv=prevOf(e.id,d.id);const prev=pv?pv.sets:null;const n=Math.max(1,parseInt(e.sets)||3);const g=suggest(prev,e.reps,e.load,n);return{goal:g,exId:e.id,name:e.name,muscle:e.muscle,target:`${e.sets||'?'} × ${e.reps||'?'}${e.load?' @ '+e.load+' kg':''}${e.rir?' · '+e.rir:''}`,rest:e.rest,prev,prevTxt:prevText(e.id,d.id),note:'',sets:Array.from({length:n},()=>({kg:'',reps:'',rir:'',done:false}))}})};
   save('active');S.ui.tab='entrainement';if(location.hash!=='#entrainement')location.hash='entrainement';render();window.scrollTo(0,0);
 }
 function finishSession(){
@@ -801,6 +848,7 @@ function buildCsv(k){
 const A={
   closeSheet,
   seg:(d)=>{S.ui[d.k]=d.v;if(d.k==='pSeg'&&S.ui.tab!=='progression'){S.ui.tab='progression';location.hash='progression'}render()},
+  volOff:d=>{S.ui.volOff=Math.max(0,(S.ui.volOff||0)+ +d.d);render()},
   nDay:d=>{S.ui.nDate=addDays(S.ui.nDate,+d.d);render()},
   nToday:()=>{S.ui.nDate=today();render()},
   addFood:d=>addFoodSheet(d.m),
@@ -831,10 +879,12 @@ const A={
   rmExImg:()=>{S.ui.exImg=null;const pv=$('#exPrev');if(pv){pv.style.backgroundImage='';pv.textContent='photo'}},
   exDetail:d=>exDetail(d.id),
   startSession:d=>startSession(d.id),
-  addSet:d=>{const e=S.docs.active.ex[d.ei];const l=e.sets[e.sets.length-1]||{};e.sets.push({kg:l.kg||'',reps:'',rir:'',done:false});save('active');render()},
+  addSet:d=>{const e=S.docs.active.ex[d.ei];const l=e.sets[e.sets.length-1]||{};e.sets.push({kg:l.kg||'',reps:'',rir:'',done:false});if(e.goal){e.goal.kgs.push(e.goal.kgs[e.goal.kgs.length-1]);e.goal.reps.push(e.goal.reps[e.goal.reps.length-1])}save('active');render()},
   rmSet:d=>{const e=S.docs.active.ex[d.ei];if(e.sets.length>1)e.sets.pop();save('active');render()},
   doneSet:(d,el)=>{const e=S.docs.active.ex[d.ei],s=e.sets[d.si];
-    if(!s.done){if(s.reps===''&&e.prev&&e.prev[d.si])s.reps=String(e.prev[d.si].reps);if(s.kg===''&&e.prev&&e.prev[d.si])s.kg=String(e.prev[d.si].kg)}
+    if(!s.done){const g=e.goal,p=e.prev&&e.prev[d.si];
+      if(s.reps===''){if(g&&g.reps[d.si])s.reps=String(g.reps[d.si]);else if(p)s.reps=String(p.reps)}
+      if(s.kg===''){if(g&&g.kgs[d.si]!==''&&g.kgs[d.si]!=null)s.kg=String(g.kgs[d.si]);else if(p)s.kg=String(p.kg)}}
     s.done=!s.done;save('active');render();if(s.done&&e.rest)startRest(+e.rest)},
   copyPrev:d=>{const e=S.docs.active.ex[d.ei];if(!e.prev)return;while(e.sets.length<e.prev.length)e.sets.push({kg:'',reps:'',rir:'',done:false});e.prev.forEach((p,i)=>{e.sets[i].kg=String(p.kg);e.sets[i].reps=String(p.reps)});save('active');render()},
   rest:d=>startRest(+d.s),restAdd:()=>{restEnd+=30000;tickRest()},restStop:stopRest,
